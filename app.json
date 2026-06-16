@@ -3,6 +3,7 @@
     "name": "Asm2_SE193641_WeatherApp",
     "slug": "Asm2_SE193641_WeatherApp",
     "version": "1.0.0",
+    "sdkVersion": "54.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
