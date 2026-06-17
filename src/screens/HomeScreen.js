@@ -5,10 +5,12 @@ import { weatherApi } from '../api/weatherApi';
 import AnimatedWeatherIcon from '../components/AnimatedWeatherIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
+import { groupForecastByDay } from '../utils/weatherUtils';
 
 export default function HomeScreen() {
   const [localWeather, setLocalWeather] = useState(null);
   const [forecast, setForecast] = useState([]);
+  const [dailyForecast, setDailyForecast] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const insets = useSafeAreaInsets();
@@ -35,6 +37,7 @@ export default function HomeScreen() {
 
       const forecastData = await weatherApi.getForecastByCoords(location.coords.latitude, location.coords.longitude);
       setForecast(forecastData.list.slice(0, 8));
+      setDailyForecast(groupForecastByDay(forecastData.list));
 
       Animated.parallel([
         Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }),
@@ -139,6 +142,34 @@ export default function HomeScreen() {
           <DetailItem icon="droplet" label="Độ ẩm" value={main.humidity} unit="%" />
           <DetailItem icon="wind" label="Gió" value={Math.round(wind.speed * 3.6)} unit="km/h" />
           <DetailItem icon="activity" label="Áp suất" value={main.pressure} unit="hPa" />
+        </View>
+
+        <View className="mt-8">
+          <Text className="text-xl font-bold text-slate-800 mb-4">Dự báo 5 ngày tới</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="pb-4">
+            {dailyForecast.map((day, index) => (
+              <View 
+                key={day.dateKey} 
+                className="items-center bg-white rounded-3xl py-4 px-3 mr-4 w-28 shadow-lg shadow-sky-200/50 elevation-5"
+              >
+                <Text className="text-sm font-bold text-slate-600 mb-1 text-center" numberOfLines={1}>
+                  {index === 0 ? 'Hôm nay' : day.dayName}
+                </Text>
+                
+                <View className="flex-row items-center mb-2">
+                  <Feather name="droplet" size={10} color="#38bdf8" />
+                  <Text className="text-xs font-semibold text-sky-500 ml-1">{day.humidity}%</Text>
+                </View>
+                
+                <AnimatedWeatherIcon condition={day.icon} size={40} />
+                
+                <View className="flex-row items-baseline justify-center mt-3 gap-1.5">
+                  <Text className="text-base font-bold text-slate-700">{day.maxTemp}°</Text>
+                  <Text className="text-xs font-medium text-slate-400">{day.minTemp}°</Text>
+                </View>
+              </View>
+            ))}
+          </ScrollView>
         </View>
       </Animated.ScrollView>
     </SafeAreaView>
